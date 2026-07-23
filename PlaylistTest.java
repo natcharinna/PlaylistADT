@@ -69,7 +69,7 @@ public class PlaylistTest {
         check("new(empty list) -> empty", fromEmpty.size() == 0);
 
         // input ที่ผิดเงื่อนไขต้องโยน exception ไม่ใช่ปล่อยผ่าน
-        boolean threwDup = false;
+        boolean threwDup = false;                          
         try {
             new Playlist(Arrays.asList("A", "A"));
         } catch (IllegalArgumentException e) {

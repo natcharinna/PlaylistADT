@@ -24,15 +24,19 @@ public class Playlist {
 
     // TODO 1: เขียน Abstraction Function ตรงนี้
     // Abstraction Function:
-    //   AF(songs) = ...
+    //   AF(songs) = คลาสนี้เอาไว้เก็บเพลย์ลิสโดย song คือเพลงที่อยู่ในเพลย์ลิส
 
     // TODO 2: เขียน Representation Invariant ตรงนี้ (4 ข้อ)
     // Representation Invariant:
-    //   ...
+    // ต้องมีรายการเพลงอยู่จริง (ไม่เป็น null)
+    //ไม่มีเพลงใดเป็น null
+    //ไม่มีชื่อเพลงที่เป็นสตริงว่าง
+    //ชื่อเพลงห้ามซ้ำกัน
+    //มีได้ไม่เกิน MAX_SONGS (100) เพลง
 
     // TODO 3: เขียน Safety from rep exposure ตรงนี้
     // Safety from rep exposure:
-    //   ...
+    //   มีการ copy object ทั้งตอนสร้างและส่งเพลย์ลิสเพลง
 
     /**
      * TODO 4: เขียน checkRep()
@@ -40,6 +44,16 @@ public class Playlist {
      */
     private void checkRep() {
         // เขียนโค้ดตรงนี้
+        assert songs != null : "Song is not null" ;
+        assert songs.size() <= MAX_SONGS ;
+        Set<String> seen = new HashSet<>();
+        for (String s : songs) {
+            assert s != null ;
+            assert s != "";
+            assert seen.add(s) : "Duplicate song: " + s;
+
+
+        }
     }
 
     // ===== Creator =====
@@ -59,10 +73,21 @@ public class Playlist {
      * ระวัง: ห้ามเก็บ reference ของ initial ตรง ๆ (rep exposure!)
      *
      * @param initial รายชื่อเพลงเริ่มต้น ต้องไม่ซ้ำและไม่เกิน MAX_SONGS
+     * @throws IllegalAccessException 
      * @throws IllegalArgumentException ถ้า initial ผิดเงื่อนไข
      */
-    public Playlist(List<String> initial) {
-        this.songs = null;   // แก้บรรทัดนี้
+    public Playlist(List<String> initial) throws IllegalArgumentException {
+        if(initial==null||initial.size()>MAX_SONGS) throw new IllegalArgumentException();
+        Set<String> seen = new HashSet<>();
+    for (String s : initial){
+        if(s==null || s=="") throw new IllegalArgumentException();
+        if(!seen.add(s)) throw new IllegalArgumentException();
+
+
+    }
+
+        this.songs = new ArrayList<>(initial);
+        checkRep();   // แก้บรรทัดนี้
         // เขียนโค้ดตรงนี้
     }
 
@@ -75,8 +100,13 @@ public class Playlist {
      * @return true ถ้าเพิ่มสำเร็จ, false ถ้ามีเพลงนี้อยู่แล้วหรือเต็มแล้ว
      * @throws IllegalArgumentException ถ้า song เป็น null หรือสตริงว่าง
      */
-    public boolean add(String song) {
-        return false;   // แก้บรรทัดนี้
+    public boolean add(String song) {   
+        if (song == null|| song=="") throw new IllegalArgumentException();
+        if(songs.size()== MAX_SONGS || songs.contains(song)) return false;
+
+    songs.add(song);
+    checkRep();
+     return true;   // แก้บรรทัดนี้
     }
 
     /**
@@ -86,7 +116,11 @@ public class Playlist {
      * @return true ถ้าลบสำเร็จ, false ถ้าไม่พบเพลงนี้
      */
     public boolean remove(String song) {
-        return false;   // แก้บรรทัดนี้
+        if(!songs.contains(song)) return false;
+
+        songs.remove(song);
+        checkRep();
+        return true;   // แก้บรรทัดนี้
     }
 
     // ===== Observers =====
@@ -95,14 +129,14 @@ public class Playlist {
      * TODO 8: คืนจำนวนเพลงในเพลย์ลิสต์
      */
     public int size() {
-        return -1;   // แก้บรรทัดนี้
+        return songs.size();   // แก้บรรทัดนี้
     }
 
     /**
      * TODO 9: ตรวจว่ามีเพลงนี้อยู่หรือไม่
      */
     public boolean contains(String song) {
-        return false;   // แก้บรรทัดนี้
+        return songs.contains(song);   // แก้บรรทัดนี้
     }
 
     /**
@@ -111,7 +145,7 @@ public class Playlist {
      * ระวัง: ห้ามคืน reference ของ songs ตรง ๆ (rep exposure!)
      */
     public List<String> songs() {
-        return null;   // แก้บรรทัดนี้
+        return new ArrayList<>(songs);   // แก้บรรทัดนี้
     }
 
     // ===== Producer =====
@@ -124,7 +158,9 @@ public class Playlist {
      * @return เพลย์ลิสต์ใหม่ที่สลับลำดับแล้ว
      */
     public Playlist shuffled() {
-        return null;   // แก้บรรทัดนี้
+        List<String> copy = new ArrayList<>(songs);
+        Collections.shuffle(copy);
+        return new Playlist(copy);   // แก้บรรทัดนี้
     }
 
     @Override
